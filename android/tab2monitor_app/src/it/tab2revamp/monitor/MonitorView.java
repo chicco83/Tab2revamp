@@ -1,6 +1,12 @@
 // =============================================================================
 // Tab2Monitor - MonitorView (disegno su Canvas)
-// Versione: v0.13.0 - 2026-11-19 12:00
+// Versione: v0.14.2 - 2026-12-04 10:00
+//   v0.14.2: scorrimento dei grafici piu' gradevole. (1) Si tiene un campione in piu' di quelli visibili
+//           (CAP = HIST + 1): il piu' vecchio esce dal bordo sinistro un po' alla volta; prima veniva
+//           scartato all'arrivo del nuovo e il tratto a sinistra non arrivava al bordo e saltava a scatti.
+//           (2) La durata dello scorrimento segue l'intervallo REALE tra i campioni (media mobile), non il
+//           solo intervallo di polling: prima ci si fermava un attimo a ogni ciclo in attesa della risposta.
+// v0.13.0 - 2026-11-19 12:00
 //   v0.13.0: layout a pagine modificabile: ogni blocco puo' stare su una pagina a scelta (Layout.java, preferenza
 //            "layout") e c'e' la modalita' "Modifica layout" sul tablet (trascinamento dei blocchi)
 //   v0.11.4: grafici delle temperature colorati punto per punto in base alla temperatura (blu-verde-giallo-rosso)
@@ -143,7 +149,8 @@ public class MonitorView extends View {
         if (sweepOn) { sweepPending = true; invalidate(); android.util.Log.i("Tab2Gauge", "gauge check"); }
     }
     private boolean dy() { return pass != 1; }
-    static final int HIST = 60;
+    static final int HIST = 60;                         // campioni visibili
+    static final int CAP = HIST + 1;                    // v0.14.2: + 1 che sta uscendo a sinistra
 
     // 2026-10-22 v0.2.0: pannelli attivabili dal pannello impostazioni.
     // Indici: 0 CPU, 1 core, 2 storico, 3 RAM, 4 GPU, 5 temperature, 6 rete, 7 disco, 8 processi
@@ -222,7 +229,7 @@ public class MonitorView extends View {
     private String src;                      // URL che ha risposto
     private String[] urls = new String[0];
     private long lastOk;                     // uptimeMillis dell'ultimo campione valido
-    private final float[] hCpu = new float[HIST], hRam = new float[HIST];
+    private final float[] hCpu = new float[CAP], hRam = new float[CAP];   // v0.14.2 (era: HIST)
     // v0.11.2: storico di ogni temperatura, chiave = "G<nome GPU>|<sensore>" o "B<titolo box>|<sensore>";
     // stessi indici di hCpu/hRam (0..hLen-1), NaN dove il sensore mancava.
     private final java.util.HashMap<String, float[]> tHist = new java.util.HashMap<String, float[]>();
@@ -567,7 +574,14 @@ public class MonitorView extends View {
     }
 
     // v0.9.0: animazione fluida accesa/spenta e durata (= intervallo di polling)
-    void setAnim(boolean on, int ms) { smooth = on; animMs = Math.max(200, ms); }
+    // v0.14.2 (era: void setAnim(boolean on, int ms) { smooth = on; animMs = Math.max(200, ms); })
+    void setAnim(boolean on, int ms) {
+        smooth = on;
+        int v = Math.max(200, ms);
+        if (v != pollMs) { pollMs = v; gapAvg = v; animMs = v; }
+    }
+    private int pollMs = 1000;
+    private float gapAvg = 1000;
 
     // v0.9.0: avanzamento dell'animazione (lineare per lo scorrimento, easeInOut per i valori)
     private void step() {
@@ -672,13 +686,20 @@ public class MonitorView extends View {
             pCpu = m != null ? dCpu : nm.cpu; pRam = m != null ? dRam : nm.ram;
             pMhz = m != null ? dMhz : mhzPct(nm);
             pCores = dCores.clone(); pGl = dGl.clone(); pGm = dGm.clone();
-            animStart = SystemClock.uptimeMillis();
+            // v0.14.2: durata dello scorrimento = intervallo reale tra campioni (polling + risposta), in media
+            // mobile; i valori fuori scala (pausa, server assente) non contano. Un 5% in piu' evita la fermata.
+            long nowA = SystemClock.uptimeMillis(), dtA = nowA - animStart;
+            if (animStart > 0 && dtA > pollMs / 2 && dtA < pollMs * 3) {
+                gapAvg = gapAvg * 0.7f + dtA * 0.3f;
+                animMs = Math.round(gapAvg * 1.05f);
+            }
+            animStart = nowA;                                // (era: animStart = SystemClock.uptimeMillis();)
             tabletLoad();                                    // v0.9.0
             m = nm; src = from; lastOk = SystemClock.uptimeMillis();
-            boolean shift = hLen == HIST;                    // v0.11.2
-            if (hLen == HIST) {
-                System.arraycopy(hCpu, 1, hCpu, 0, HIST - 1);
-                System.arraycopy(hRam, 1, hRam, 0, HIST - 1);
+            boolean shift = hLen == CAP;                     // v0.11.2; v0.14.2: CAP (era HIST)
+            if (hLen == CAP) {
+                System.arraycopy(hCpu, 1, hCpu, 0, CAP - 1);
+                System.arraycopy(hRam, 1, hRam, 0, CAP - 1);
                 hLen--;
             }
             hCpu[hLen] = nm.cpu; hRam[hLen] = nm.ram; hLen++;
@@ -1336,7 +1357,7 @@ public class MonitorView extends View {
     private void tHistAdd(MainActivity.Metrics nm, boolean shift) {
         int k = hLen - 1;
         for (float[] a : tHist.values()) {
-            if (shift) System.arraycopy(a, 1, a, 0, HIST - 1);
+            if (shift) System.arraycopy(a, 1, a, 0, CAP - 1);
             a[k] = Float.NaN;
         }
         for (MainActivity.Metrics.Gpu g : nm.gpus) tHistRows("G" + g.name, g, k);
@@ -1348,7 +1369,7 @@ public class MonitorView extends View {
             if (r.fan[i]) continue;
             String id = key + "|" + r.lab[i];
             float[] a = tHist.get(id);
-            if (a == null) { a = new float[HIST]; java.util.Arrays.fill(a, Float.NaN); tHist.put(id, a); }
+            if (a == null) { a = new float[CAP]; java.util.Arrays.fill(a, Float.NaN); tHist.put(id, a); }
             a[k] = r.val[i];
         }
     }

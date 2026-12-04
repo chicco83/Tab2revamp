@@ -1,5 +1,13 @@
 # CHANGELOG — Tab2revamp
-Versione documento: v0.1.22 — 2026-11-22 20:00
+Versione documento: v0.1.23 — 2026-12-04 10:00
+
+## 52. Grafici: scorrimento fino al bordo sinistro e senza fermate: APK v0.14.2 — 2026-12-04 10:00
+- **Segnalazione:** «i grafici che scorrono non arrivano al bordo ma dal lato sinistro saltano a scatti».
+- **Causa:** (1) si conservavano esattamente i 60 campioni visibili: durante lo scorrimento il piu' vecchio si staccava dal bordo sinistro lasciando un vuoto fino a un passo, poi veniva eliminato di colpo all'arrivo del nuovo; (2) la durata dello scorrimento era l'intervallo di polling, ma i campioni arrivano a intervallo piu' tempo di risposta: a ogni ciclo l'animazione finiva prima e restava ferma.
+- **Prima (v0.14.1):** `HIST = 60` elementi negli array `hCpu`, `hRam`, `tHist`; `animMs` = `poll_ms` (minimo 200). **Ora (v0.14.2, versionCode 34):** array di `CAP = HIST + 1` (il 61-esimo campione sta uscendo a sinistra ed e' tagliato dal clip, cosi' la linea e l'area arrivano sempre al bordo); `animMs` = media mobile (0,7 vecchio + 0,3 nuovo) dell'intervallo reale tra campioni, piu' 5%; intervalli fuori da 0,5-3 volte il polling (pause, server assente) non contano; un cambio di `poll_ms` riparte da quello.
+- **File:** `MonitorView.java`, `build_tab2monitor_v0.14.2_20261204-1000.sh`; APK `android/tab2monitor_app/dist/Tab2Monitor_v0.14.2.apk`.
+- **Stato:** compilata; ⏳ installazione e prova sul tablet (adb non raggiungibile al momento della modifica).
+- **Rollback:** reinstallare l'APK v0.14.1 (`dist/Tab2Monitor_v0.14.1.apk`, con `adb install -r -d`) o `git revert` del commit.
 
 ## 51. Tablet spento in ricarica: si avvia da solo quando la batteria arriva al 100% (immagine boot modificata) — 2026-11-22 20:00
 - **Richiesta:** «modifica la recovery in modo che il tablet si riaccenda da solo quando la batteria torna al 100%». Chiarita: il tablet spento per batteria scarica (collegato al caricatore) deve ripartire in Android quando la carica arriva a 100%. Non serve toccare la recovery: la modalita' di ricarica da spento (LPM, Samsung `ro.bootmode=charger`) e' gestita dal ramdisk della partizione **boot** (`mmcblk0p5`), che e' stato modificato.

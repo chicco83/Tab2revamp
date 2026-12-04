@@ -266,6 +266,10 @@ Con `-home` l'app diventa anche la schermata Home (kiosk); `-nohome` la toglie.
 - Se il tablet va in bootloop dopo un flash: Power + Volume su (TWRP) o Power + Volume giu' (Download), poi riscrivere la boot di backup. Causa nota di un bootloop: intestazione cpio con 14 campi invece di 13.
 - Nota di sicurezza: il dominio SELinux `shell` e' permissive anche in uso normale; il resto e' enforcing.
 
+## Grafici che scorrono (APK v0.14.2, 2026-12-04)
+- Con «animazioni fluide» accese i grafici scorrono in modo continuo da destra a sinistra, fino al bordo; la velocita' si adatta al tempo reale tra due dati. Se il PC risponde in ritardo lo scorrimento si ferma finche' non arriva il dato.
+- Installazione: `adb install -r android\tab2monitor_app\dist\Tab2Monitor_v0.14.2.apk`.
+
 ## Pagine e modalita' «Modifica layout» (APK v0.13.0, 2026-11-19)
 - Ogni blocco (CPU, Core, Storico 60 s, RAM, GPU, Rete, Dischi, Top processi, Claude, Sensori) sta su una pagina (max 5) e in una colonna (max 3).
 - **Dalle impostazioni:** sezione «Pagine: dove sta ogni blocco», un menu per blocco; «Ripristina il layout predefinito».

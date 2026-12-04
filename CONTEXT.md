@@ -191,6 +191,9 @@ Drive), montato solo dopo l'accesso. ✅ `claude_plan` via oauth verificato dal 
 - Rollback: da TWRP `dd if=backup/pre_charger_20261122/mmcblk0p5.img of=/dev/block/mmcblk0p5 bs=4096` poi `sync`.
 - Generatori: `scripts/mkboot_chargerboot.py` (legge l'originale dal backup, scrive `scratchpad/boot_new.img`; `DIAG=1` aggiunge `ro.secure=0` e adb senza autorizzazione, solo diagnosi, mai da lasciare), `scripts/unboot.py`.
 
+## Scorrimento dei grafici (APK v0.14.2, 2026-12-04)
+- ✅ Compilata: array dello storico a 61 elementi (60 visibili + 1 che esce a sinistra) e durata dello scorrimento pari all'intervallo reale tra i campioni (media mobile + 5%). ⏳ Da installare e provare sul tablet. Rollback: APK v0.14.1.
+
 ## Punti aperti
 - SensorService: ✅ risolto disattivando l'HAL (vedi tabella Stato). Scartate: patch binaria dell'HAL (rischiosa, da rifare a ogni flash) e conviverci (un core su due sprecato). Attenzione: un reflash della ROM ripristina l'HAL → rifare il rename.
 - `adb reverse` va rifatto a ogni riavvio del tablet: con l'APK non è più bloccante (ripiego Wi‑Fi).
