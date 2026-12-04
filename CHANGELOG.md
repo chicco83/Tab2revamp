@@ -6,7 +6,7 @@ Versione documento: v0.1.23 — 2026-12-04 10:00
 - **Causa:** (1) si conservavano esattamente i 60 campioni visibili: durante lo scorrimento il piu' vecchio si staccava dal bordo sinistro lasciando un vuoto fino a un passo, poi veniva eliminato di colpo all'arrivo del nuovo; (2) la durata dello scorrimento era l'intervallo di polling, ma i campioni arrivano a intervallo piu' tempo di risposta: a ogni ciclo l'animazione finiva prima e restava ferma.
 - **Prima (v0.14.1):** `HIST = 60` elementi negli array `hCpu`, `hRam`, `tHist`; `animMs` = `poll_ms` (minimo 200). **Ora (v0.14.2, versionCode 34):** array di `CAP = HIST + 1` (il 61-esimo campione sta uscendo a sinistra ed e' tagliato dal clip, cosi' la linea e l'area arrivano sempre al bordo); `animMs` = media mobile (0,7 vecchio + 0,3 nuovo) dell'intervallo reale tra campioni, piu' 5%; intervalli fuori da 0,5-3 volte il polling (pause, server assente) non contano; un cambio di `poll_ms` riparte da quello.
 - **File:** `MonitorView.java`, `build_tab2monitor_v0.14.2_20261204-1000.sh`; APK `android/tab2monitor_app/dist/Tab2Monitor_v0.14.2.apk`.
-- **Stato:** compilata; ⏳ installazione e prova sul tablet (adb non raggiungibile al momento della modifica).
+- **Stato:** compilata, installata il 2026-12-04 (adb Wi-Fi 192.168.1.206) e verificata con tre catture a 1 s di distanza: la linea dello storico parte dal bordo sinistro in tutte, nessun crash. ⏳ Fluidita' da giudicare a occhio.
 - **Rollback:** reinstallare l'APK v0.14.1 (`dist/Tab2Monitor_v0.14.1.apk`, con `adb install -r -d`) o `git revert` del commit.
 
 ## 51. Tablet spento in ricarica: si avvia da solo quando la batteria arriva al 100% (immagine boot modificata) — 2026-11-22 20:00

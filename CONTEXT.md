@@ -192,7 +192,7 @@ Drive), montato solo dopo l'accesso. ✅ `claude_plan` via oauth verificato dal 
 - Generatori: `scripts/mkboot_chargerboot.py` (legge l'originale dal backup, scrive `scratchpad/boot_new.img`; `DIAG=1` aggiunge `ro.secure=0` e adb senza autorizzazione, solo diagnosi, mai da lasciare), `scripts/unboot.py`.
 
 ## Scorrimento dei grafici (APK v0.14.2, 2026-12-04)
-- ✅ Compilata: array dello storico a 61 elementi (60 visibili + 1 che esce a sinistra) e durata dello scorrimento pari all'intervallo reale tra i campioni (media mobile + 5%). ⏳ Da installare e provare sul tablet. Rollback: APK v0.14.1.
+- ✅ Compilata: array dello storico a 61 elementi (60 visibili + 1 che esce a sinistra) e durata dello scorrimento pari all'intervallo reale tra i campioni (media mobile + 5%). ✅ Installata e verificata sul tablet (catture: lo storico arriva al bordo sinistro). ⏳ Fluidita' da giudicare a occhio. Rollback: APK v0.14.1.
 
 ## Punti aperti
 - SensorService: ✅ risolto disattivando l'HAL (vedi tabella Stato). Scartate: patch binaria dell'HAL (rischiosa, da rifare a ogni flash) e conviverci (un core su due sprecato). Attenzione: un reflash della ROM ripristina l'HAL → rifare il rename.
