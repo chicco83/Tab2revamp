@@ -299,7 +299,10 @@ Con `-home` l'app diventa anche la schermata Home (kiosk); `-nohome` la toglie.
 
 - **Per chi gira il server (setup v0.3.0, 2026-11-21):** `Setup.cmd` voce 1 chiede 1) per TUTTI gli utenti (avvio del PC, account SYSTEM, funziona qualunque utente acceda: predefinito) 2) solo per l'utente che installa (all'accesso, con o senza amministratore) 3) nessuno. Non interattivo: `-Action Install -Scope All|User [-Yes]`.
 
+- **Aggiornamenti (pacchetto 0.3.2, 2026-12-06):** la pagina `/config` mostra «Aggiornamento disponibile» quando su GitHub c'e' un pacchetto piu' nuovo (controllo giornaliero; `"update_check": false` in `config.json` per spegnerlo). Per installarlo: menu Start -> **Tab2Monitor Aggiorna** (o `Aggiorna.cmd` nella cartella del programma), confermare UAC e versione. Tornare indietro: `Aggiorna.cmd -Rollback`. Solo controllo: `Aggiorna.cmd -CheckOnly`. Zip gia' scaricato: `Aggiorna.cmd -ZipFile <zip> -Sha256 <hash>`. La configurazione in `%ProgramData%\Tab2Monitor` resta; i sensori `-mi50` installati restano (`-NewSensors` per sostituirli). La pagina web non installa nulla di proposito (il server gira come SYSTEM ed e' in rete senza password).
+
 ### Storico modifiche (sezione pacchetto portabile)
+- 2026-12-06: aggiunti avviso di aggiornamento e `Aggiorna.cmd`. Prima: pacchetto scaricato a mano e `Setup.cmd` voce 1. Perche': aggiornare l'installazione per tutti gli utenti con un doppio clic, senza che il server possa installare da solo.
 - 2026-11-21: setup v0.3.0. Prima: menu unico con avvio all'accesso con admin come predefinito, 3 riprovi. Ora: domanda «per chi» con predefinito tutti gli utenti (SYSTEM), 10 riprovi. Perche': il server deve girare qualunque utente acceda; l'avvio all'accesso e' fallito il 2026-11-20 con Google Drive non ancora montato.
 - 2026-11-19: prima build APK v0.10.0 del branch installer, pacchetto 0.1.0, Android 5.0+, ricerca UDP 8090,
   extra adb `--es lang en|it` e `--ez home true|false`, firewall TCP+UDP 8090. Ora APK v0.12.0 del branch
