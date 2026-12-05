@@ -1,5 +1,11 @@
 # CHANGELOG — Tab2revamp
-Versione documento: v0.1.23 — 2026-12-04 10:00
+Versione documento: v0.1.24 — 2026-12-05 21:30
+
+## 53. Pacchetto portabile 0.3.1 con APK v0.14.2 — 2026-12-05 21:30
+- **Richiesta:** aggiornare il pacchetto in base alle modifiche all'APK.
+- **Prima:** pacchetto 0.3.0 (2026-11-22) con APK v0.14.1. **Ora:** pacchetto 0.3.1 (`%LOCALAPPDATA%\Tab2Monitor-build\dist\Tab2Monitor_v0.3.1` e `.zip`, 13,1 MB) con APK v0.14.2 (grafici che scorrono fino al bordo sinistro e senza fermate), server v0.4.8, setup v0.3.0, pagina /config v0.2.2, sensori `LibreHardwareMonitor_v0.9.6-mi50` (con la MI50; per altri PC la release 0.9.6 non -mi50 con `-LhmDir`). Costruito con `build_portable_v0.2.0_20261119-0900.ps1 -PackageVersion 0.3.1`.
+- ✅ **Verificato:** l'APK nel pacchetto e' identica byte per byte a `android/tab2monitor_app/dist/Tab2Monitor_v0.14.2.apk`. ⏳ Installazione vera del pacchetto non provata. `scratchpad/installa_per_tutti.ps1` ora punta alla 0.3.1.
+- **Rollback:** usare la cartella `Tab2Monitor_v0.3.0` (resta in `dist`).
 
 ## 52. Grafici: scorrimento fino al bordo sinistro e senza fermate: APK v0.14.2 — 2026-12-04 10:00
 - **Segnalazione:** «i grafici che scorrono non arrivano al bordo ma dal lato sinistro saltano a scatti».
