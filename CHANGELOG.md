@@ -1,6 +1,14 @@
 # CHANGELOG — Tab2revamp
 Versione documento: v0.1.25 — 2026-12-06 10:00
 
+## 56. Installazione per tutti fallita: pacchetto invisibile fuori dall'app di Claude (setup v0.3.2, build v0.2.2, pacchetto 0.3.4) — 2026-12-07 15:00
+- **Segnalazione:** lanciando `scratchpad/installa_per_tutti.ps1` PowerShell diceva che `%LOCALAPPDATA%\Tab2Monitor-build\dist\Tab2Monitor_v0.3.3\tools\setup.ps1` non esiste; lo script proseguiva e stampava «OK» (era il vecchio server ancora attivo come chicco).
+- **Causa (verificata):** l'app di Claude e' un'app pacchettizzata: i suoi processi vedono le proprie scritture in `AppData`, ma i file finiscono in `AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\...` e gli altri programmi non li trovano. Quindi anche i percorsi dei pacchetti 0.2.0-0.3.3 sotto `%LOCALAPPDATA%` indicati nelle voci precedenti, costruiti da Claude, **non esistono per l'utente**. Vale per ogni file che una sessione Claude scrive in AppData e che l'utente deve usare.
+- **Prima / ora:** pacchetto in `%LOCALAPPDATA%\Tab2Monitor-build\dist` -> `%USERPROFILE%\Tab2Monitor-build\dist` (`build_portable_v0.2.2_20261207-1500.ps1`), pacchetto 0.3.4 (sha256 `070cb3ae...5a0`, server v0.5.0, APK v0.14.2, sensori `-mi50`). Script di installazione: controlla amministratore (se manca si riapre con la richiesta di Windows) e presenza del pacchetto **prima** di fermare il server; se il setup fallisce lo dice e riavvia l'attivita' presente; scrive «OK» solo se l'attivita' e' di SYSTEM e il server risponde.
+- **Sicurezza (`setup_v0.3.2_20261207-1500.ps1`):** con avvio SYSTEM o con amministratore la cartella `%ProgramData%\Tab2Monitor` diventa scrivibile solo da SYSTEM e amministratori (gli utenti leggono): `config.json` indica quale `adb` eseguire, e un utente che potesse scriverlo otterrebbe i privilegi del server. Il tentativo fallito aveva creato la cartella come utente chicco (conteneva solo `fan_config.json`): il setup ne prende la proprieta' e azzera i permessi.
+- ✅ Provato: sintassi, `-DryRun` del setup nuovo, comandi `icacls` su una cartella di prova (file ereditano Utenti RX, Administrators e SYSTEM F). ⏳ Installazione vera da eseguire (UAC dell'utente).
+- **Rollback:** `git revert` del commit; l'attivita' dell'utente resta quella di prima finche' l'installazione non riesce.
+
 ## 55. Scheda video disattivata = ventola ferma (server v0.5.0, pagina v0.2.4, pacchetto 0.3.3) — 2026-12-07 13:45
 - **Richiesta:** se la scheda video viene disattivata la ventola deve spegnersi; invece andava al 100%.
 - **Prima (v0.4.9):** con la scheda disattivata la temperatura della curva non si legge, e «temperatura non letta» vuol dire 100% (scelta di sicurezza).
