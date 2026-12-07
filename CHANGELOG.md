@@ -1,6 +1,15 @@
 # CHANGELOG — Tab2revamp
 Versione documento: v0.1.25 — 2026-12-06 10:00
 
+## 55. Scheda video disattivata = ventola ferma (server v0.5.0, pagina v0.2.4, pacchetto 0.3.3) — 2026-12-07 13:45
+- **Richiesta:** se la scheda video viene disattivata la ventola deve spegnersi; invece andava al 100%.
+- **Prima (v0.4.9):** con la scheda disattivata la temperatura della curva non si legge, e «temperatura non letta» vuol dire 100% (scelta di sicurezza).
+- **Ora (v0.5.0, `tab2monitor_server_v0.5.0_20261207-1000.py`):** ogni 3 s si legge lo stato Plug and Play delle schede video (cfgmgr32, senza amministratore). Se la scheda indicata nel `ref` della curva ha il problema 22 (disattivata in Gestione dispositivi) la ventola va a 0% (con la discesa graduale di 2 punti al secondo) e `fans[].ctl.gpu_off = true`; pagina `config_page_v0.2.4_20261207-1000.html`: «scheda video disattivata: ventola ferma». **Restano al 100%:** scheda in errore (es. codice 43), non presente, o attiva ma non letta dal lettore sensori; CPU >= 90 °C. Con due schede dello stesso nome devono essere disattivate entrambe. Numero 0.5.0 e non 0.4.10 perche' il supervisore sceglie il file per ordine di nome.
+- **Avvertenza (accettata dalla richiesta):** una scheda passiva disattivata resta alimentata e, senza driver, senza controllo dei consumi: con la ventola ferma conviene controllare che non si scaldi (la temperatura non e' piu' leggibile).
+- ✅ **Provato:** il riconoscimento trova la grafica integrata di questo PC, che e' disattivata («amd radeon(tm) graphics» anche nel log del servizio); prova isolata di `FanControl`: disattivata (con o senza valore vecchio) -> 0%, attiva ma non letta -> 100%, disattivata un'altra scheda -> curva normale. Servizio riavviato in v0.5.0, MI50 attiva: curva normale. ⏳ Non provato disattivando davvero la MI50 (scheda dell'utente).
+- **Pacchetto 0.3.3** costruito (sensori `-mi50`, sha256 `2475c1b5...67b6`); `scratchpad/installa_per_tutti.ps1` punta a questo. ⏳ Installazione per tutti non ancora eseguita (verificato il 2026-12-07: l'attivita' e' ancora dell'utente chicco).
+- **Rollback:** spostare `tab2monitor_server_v0.5.0_*.py` e `config_page_v0.2.4_*.html` fuori da `windows/agent/` e riavviare l'attivita'.
+
 ## 54. Aggiornamenti: avviso nella pagina /config e `Aggiorna.cmd` (server v0.4.9, pacchetto 0.3.2) — 2026-12-06 10:00
 - **Richiesta:** con l'installazione per tutti gli utenti, come si aggiorna? Proposta dell'utente: un pulsante nella pagina web che avvisa e scarica l'aggiornamento da GitHub.
 - **Decisione (confermata dall'utente):** la pagina **avvisa soltanto**; l'installazione si lancia a mano con `Aggiorna.cmd` e una conferma UAC. **Non** si fa il pulsante che installa: il server installato gira come SYSTEM ed e' raggiungibile dalla rete senza password, quindi chiunque in rete (o un sito che invia richieste al server) potrebbe far partire un'installazione, e chi controllasse l'account GitHub otterrebbe il PC (repository pubblico; uno SHA256 preso dalla stessa release non protegge da questo).
